@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une correspondance pour toi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;500;600&family=Quicksand:wght@400;500;600&display=swap');
+:root{--cream:#fbf5ee;--paper:#fffaf5;--pink:#ead1d0;--rose:#bd898d;--dark-rose:#875c63;--text:#665052;--muted:#a58b8b;--border:#eadbd4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top left,#f8e6e3,transparent 40%),radial-gradient(circle at bottom right,#eadbd4,transparent 40%),var(--cream);color:var(--text);font-family:'Quicksand',sans-serif;padding:30px 16px 50px}
+main{max-width:950px;margin:auto}
+header{text-align:center;margin-bottom:35px}
+.small-title{text-transform:uppercase;letter-spacing:4px;font-size:11px;color:var(--muted)}
+h1{font-family:'Great Vibes',cursive;font-size:clamp(42px,7vw,72px);font-weight:normal;color:var(--dark-rose);margin:12px 0}
+.subtitle{font-family:'Playfair Display',serif;font-style:italic;font-size:15px;color:var(--muted)}
+.flower{color:var(--rose);font-size:22px;margin:0 8px}
+.progress-area{max-width:400px;margin:25px auto 0}
+.progress-text{font-size:12px;color:var(--muted);margin-bottom:8px}
+.progress-bar{height:6px;background:#eadbd4;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:var(--rose);border-radius:20px;transition:width .5s ease}
+.calendar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.envelope{position:relative;min-height:125px;border:1px solid var(--border);border-radius:14px;background:rgba(255,250,245,.9);color:var(--dark-rose);font-family:'Playfair Display',serif;cursor:pointer;overflow:hidden;transition:transform .25s,box-shadow .25s;box-shadow:0 4px 12px rgba(120,80,80,.05)}
+.envelope::before{content:"♡";position:absolute;top:5px;right:10px;font-size:18px;color:#d7aeb0}
+.envelope.opening{animation:envelopeOpen .6s ease forwards;z-index:2}
+@keyframes envelopeOpen{0%{transform:scale(1);opacity:1}40%{transform:scale(1.08) rotate(-3deg)}70%{transform:scale(1.05) rotate(3deg)}100%{transform:scale(1.1);opacity:.75}}
+.envelope:hover:not(:disabled){transform:translateY(-5px);box-shadow:0 10px 20px rgba(120,80,80,.12);background:#fff2ef}
+.envelope:disabled{cursor:not-allowed;opacity:.55;background:#f0e9e3;box-shadow:none}
+.envelope.unlocked{background:linear-gradient(145deg,#fffaf5,#f9e9e5)}
+.envelope.today{border:2px solid var(--rose);box-shadow:0 0 0 4px rgba(189,137,141,.12)}
+.day-number{display:block;font-size:30px;margin-bottom:8px}
+.day-status{display:block;font-family:'Quicksand',sans-serif;font-size:11px;letter-spacing:1px}
+.lock-icon{display:block;font-size:18px;margin-bottom:5px}
+.note{text-align:center;margin:30px 0;color:var(--muted);font-family:'Playfair Display',serif;font-style:italic;font-size:14px}
+.letter{display:none;position:relative;max-width:650px;margin:35px auto 0;padding:35px 30px;background:linear-gradient(rgba(255,250,245,.96),rgba(255,250,245,.96)),repeating-linear-gradient(transparent,transparent 31px,#eadbd4 32px);border:1px solid var(--border);border-radius:18px;box-shadow:0 15px 40px rgba(120,80,80,.08);transform-origin:top center}
+.letter.show-letter{animation:letterAppear .8s ease forwards}
+@keyframes letterAppear{from{opacity:0;transform:translateY(30px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.letter-top{text-align:center;color:var(--muted);font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.letter h2{text-align:center;font-family:'Great Vibes',cursive;font-weight:normal;font-size:42px;color:var(--dark-rose);margin:15px 0 25px}
+.letter-content{display:none;font-family:'Playfair Display',serif;line-height:1.9;font-size:16px;white-space:pre-line}
+.letter-content.revealed{display:block;animation:letterAppear .8s ease}
+.puzzle{margin-top:25px;padding:20px;background:#f7e9e5;border-radius:12px}
+.puzzle h3{font-family:'Playfair Display',serif;font-weight:normal;color:var(--dark-rose);margin-top:0}
+.puzzle input{width:100%;padding:12px;border:1px solid #dfc7c4;border-radius:8px;background:#fffaf5;font-family:inherit;font-size:14px;margin-top:10px;outline:none}
+.puzzle input:focus{border-color:var(--rose)}
+.puzzle button,.close-button,.proposal-choice{border:none;border-radius:8px;padding:11px 18px;background:var(--dark-rose);color:white;font-family:inherit;cursor:pointer;margin-top:12px;transition:background .2s}
+.puzzle button:hover,.close-button:hover,.proposal-choice:hover{background:#70464d}
+.feedback{font-size:13px;margin-top:10px;min-height:20px}
+.reveal-image{display:none;margin:24px auto 0;max-width:100%;text-align:center}
+.reveal-image.show{display:block;animation:letterAppear .8s ease}
+.reveal-image img{max-width:100%;max-height:520px;object-fit:contain;border-radius:14px;border:1px solid var(--border);box-shadow:0 8px 24px rgba(120,80,80,.12)}
+.image-caption{font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);margin-top:10px}
+.proposal{display:none;margin-top:25px;padding:22px;background:#fff4f1;border:1px solid #e8c9c8;border-radius:14px;text-align:center}
+.proposal.show{display:block;animation:letterAppear .8s ease}
+.proposal h3{font-family:'Great Vibes',cursive;font-size:42px;font-weight:normal;color:var(--dark-rose);margin:10px 0}
+.proposal-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.proposal-choice{margin-top:10px}
+.proposal-response{display:none;font-family:'Playfair Display',serif;font-size:19px;line-height:1.7;margin-top:18px}
+.proposal-response.show{display:block}
+.signature{text-align:right;font-family:'Great Vibes',cursive;font-size:30px;color:var(--dark-rose);margin-top:30px}
+.close-area{text-align:center}
+footer{text-align:center;margin-top:40px;color:var(--muted);font-size:11px;letter-spacing:1px}
+@media(min-width:600px){.calendar{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:850px){.calendar{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:400px){.calendar{gap:8px}.envelope{min-height:100px}.day-number{font-size:25px}.letter{padding:25px 18px}}
+
+/* ===== Thème Noël élégant & cocooning (apparence uniquement) ===== */
+:root {
+  --cream: #10251f;
+  --paper: #e9dfcf;
+  --pink: #5b3038;
+  --rose: #c9a36a;
+  --dark-rose: #e2c38c;
+  --text: #e8dfd1;
+  --muted: #b7aa91;
+  --border: #52665a;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(116, 79, 53, .28), transparent 34%),
+    radial-gradient(ellipse at 95% 22%, rgba(103, 44, 54, .24), transparent 32%),
+    linear-gradient(145deg, #0b1c17, #142c23 55%, #101f1a);
+  color: var(--text);
+}
+.small-title, .subtitle, .progress-text, .note, footer { color: var(--muted); }
+h1, .letter h2, .puzzle h3, .signature { color: var(--dark-rose); }
+.flower { color: var(--rose); }
+.progress-bar { background: #2a4035; }
+.progress-fill { background: linear-gradient(90deg, #a57d45, #dfc58e); }
+.envelope {
+  background: linear-gradient(145deg, #1d382d, #172c23);
+  color: #ead9b5;
+  border-color: #526b58;
+  box-shadow: 0 7px 20px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.035);
+}
+.envelope::before { color: #c9a36a; }
+.envelope:nth-child(4n+2), .envelope:nth-child(4n+3) {
+  background: linear-gradient(145deg, #4a2931, #351e26);
+  border-color: #76505a;
+}
+.envelope.unlocked { background: linear-gradient(145deg, #254637, #1a3328); }
+.envelope:nth-child(4n+2).unlocked, .envelope:nth-child(4n+3).unlocked {
+  background: linear-gradient(145deg, #5a333b, #3c232b);
+}
+.envelope.today {
+  border: 2px solid #d5b477;
+  box-shadow: 0 0 0 4px rgba(213,180,119,.13), 0 10px 24px rgba(0,0,0,.25);
+}
+.envelope:hover:not(:disabled) {
+  background: linear-gradient(145deg, #2d5140, #203b2e);
+  box-shadow: 0 12px 26px rgba(0,0,0,.3);
+}
+.envelope:disabled { background: #18251f; color: #8d9589; border-color: #34443a; opacity: .7; }
+.envelope:disabled::before { color: #68776a; }
+.letter {
+  color: #3c332b;
+  background:
+    linear-gradient(rgba(232, 221, 202, .97), rgba(232, 221, 202, .97)),
+    repeating-linear-gradient(transparent, transparent 31px, #c9b99d 32px);
+  border-color: #b69a6b;
+  box-shadow: 0 22px 55px rgba(0,0,0,.35), inset 0 0 0 5px rgba(255,255,255,.14);
+}
+.letter-top, .image-caption { color: #7d6a4e; }
+.letter h2 { color: #6b3b40; }
+.letter-content { color: #3c332b; }
+.puzzle {
+  background: #d8c8ae;
+  border: 1px solid #bca27a;
+  color: #3d3329;
+}
+.puzzle h3 { color: #654047; }
+.puzzle input {
+  background: #f0e7d8;
+  color: #352c25;
+  border-color: #bda986;
+}
+.puzzle input::placeholder { color: #8b7b66; }
+.puzzle input:focus { border-color: #8a6045; box-shadow: 0 0 0 3px rgba(138,96,69,.15); }
+.puzzle button, .close-button, .proposal-choice {
+  background: #56333a;
+  color: #f3e7d1;
+  border: 1px solid #80545b;
+}
+.puzzle button:hover, .close-button:hover, .proposal-choice:hover { background: #70464b; }
+.proposal {
+  background: linear-gradient(145deg, #263d30, #1a2e24);
+  border-color: #b99a61;
+  color: #efe3cd;
+}
+.proposal h3 { color: #e3c58e; }
+.proposal-response { color: #f0e2c8; }
+.reveal-image img { border-color: #b99a61; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+footer .close-button { opacity: .85; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="small-title">Une petite attention rien que pour toi</div>
+  <h1>Une correspondance pour toi</h1>
+  <p class="subtitle">24 petits courriers à découvrir</p>
+  <div class="progress-area">
+    <div class="progress-text" id="progressText">0 / 24 lettres découvertes</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</header>
+<div class="calendar" id="calendar"></div>
+<p class="note">« Il y a des mots que l'on aime garder précieusement... »</p>
+<section class="letter" id="letter">
+  <div class="letter-top">Correspondance privée</div>
+  <h2 id="letterTitle">Une lettre pour toi</h2>
+  <div class="letter-content" id="letterContent"></div>
+  <div class="reveal-image" id="revealImage"><img id="memoryPhoto" src="" alt="Souvenir"><div class="image-caption" id="imageCaption"></div></div>
+  <div class="puzzle" id="puzzle">
+    <h3>Une petite énigme</h3>
+    <p id="puzzleQuestion"></p>
+    <input type="text" id="answerInput" placeholder="Ta réponse..." autocomplete="off">
+    <button id="answerButton" type="button" onclick="checkAnswer()">Envoyer ma réponse</button>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </div>
+  <div class="proposal" id="proposal">
+    <div>La dernière enveloppe...</div>
+    <h3>Veux-tu m'épouser ?</h3>
+    <p>Je ne veux pas te presser. Je voulais simplement te poser cette question avec tout mon cœur.</p>
+    <div class="proposal-buttons">
+      <button class="proposal-choice" type="button" onclick="answerProposal('yes')">Oui, mille fois ❤️</button>
+      <button class="proposal-choice" type="button" onclick="answerProposal('talk')">Je veux te répondre en personne</button>
+    </div>
+    <div class="proposal-response" id="proposalResponse"></div>
+  </div>
+  <div class="signature" id="signature">Avec toute mon affection ♡</div>
+  <div class="close-area"><button class="close-button" onclick="closeLetter()">Refermer la lettre</button></div>
+</section>
+<footer>FAIT AVEC AMOUR • DÉCEMBRE 2026<br>
+<button type="button" class="close-button" style="font-size:11px;padding:7px 12px" onclick="resetProgress()">Réinitialiser les énigmes pour refaire les tests</button>
+</footer>
+</main>
+<script>
+const YEAR = 2026;
+const calendar = document.getElementById("calendar");
+const letter = document.getElementById("letter");
+const letterTitle = document.getElementById("letterTitle");
+const letterContent = document.getElementById("letterContent");
+const puzzleQuestion = document.getElementById("puzzleQuestion");
+const answerInput = document.getElementById("answerInput");
+const feedback = document.getElementById("feedback");
+const progressText = document.getElementById("progressText");
+const progressFill = document.getElementById("progressFill");
+const revealImage = document.getElementById("revealImage");
+const memoryPhoto = document.getElementById("memoryPhoto");
+const imageCaption = document.getElementById("imageCaption");
+const proposal = document.getElementById("proposal");
+const proposalResponse = document.getElementById("proposalResponse");
+let currentDay = 0;
+let solvedDays = JSON.parse(localStorage.getItem("rpCalendarSolved") || "[]");
+
+const letters = [
+{message:`Tu te souviens du Benny's ? Moi, j'étais mécanicienne, occupée à réparer les véhicules, et toi, tu étais SASP. Tu avais cette petite habitude de venir me taquiner dès que tu en avais l'occasion. Je ne sais pas si tu cherchais simplement à m'embêter ou si tu voulais attirer mon attention… mais une chose est sûre : tu as fini par marquer mon cœur. Aujourd'hui, quand je repense à nos débuts, je souris en me disant que notre histoire a commencé avec tes petites provocations. Et finalement, je crois que je ne voudrais pas que tu arrêtes de me taquiner… tant que c'est toi. À demain. ❤️`,question:"Au Benny's, tu venais souvent faire quoi à la mécanicienne ? (2 mots)",answer:"me taquiner"},
+{message:`Il y a eu ces longs moments où nous avons parlé, parfois pendant des heures. Des discussions sur la vie, sur tes choix, sur ce qui te faisait hésiter. Je ne savais pas toujours quoi te conseiller, et je ne voulais jamais décider à ta place. Mais j'espérais pouvoir t'aider à voir les choses autrement, ou simplement être là quand tu en avais besoin. Ces moments-là comptent beaucoup pour moi : ils m'ont permis de mieux te connaître et de construire quelque chose de précieux avec toi. Et si je devais le refaire, je crois que je serais encore là, à t'écouter. ❤️`,question:"Remets ces lettres dans le bon ordre : T – É – O – C – U – E. Ce que je t'offrais pendant nos discussions.",answer:"écoute"},
+{message:`Je me souviens de ce premier repas de famille. J'étais mal à l'aise, je ne savais pas vraiment où me mettre, et j'avais parfois l'impression de ne pas être à ma place. Je me posais beaucoup de questions. Je ne savais pas comment les choses allaient se dérouler ensuite, ni quelle place je pourrais trouver auprès de vous. Et puis il y a cette photo de famille. Quand je la regarde, je vois bien plus qu'un simple souvenir. J'y vois une famille que je n'ai probablement jamais vraiment eue, et dont je n'aurais peut-être jamais imaginé faire partie. Ce jour-là n'a pas été simple pour moi, mais aujourd'hui, cette photo a une valeur toute particulière. ❤️`,question:"Décode le mot avec A=1, B=2, C=3… : 16 – 8 – 15 – 20 – 15. Quel souvenir est révélé ?",answer:"photo",image:"images/photo-case3.png",caption:"Une photo de famille, et une place que je n'aurais pas imaginé trouver."},
+{message:`Je me souviens de notre voyage à Kyoto. Tu avais toujours voulu découvrir le Japon, et j'ai eu la chance de pouvoir t'y emmener, de te faire découvrir un pays qui fait partie de mes origines. Même si je n'ai pas grandi là-bas, ce pays reste une partie de moi. Pouvoir partager avec toi ces lieux, cette culture et cette atmosphère, c'était quelque chose de particulier. Je ne t'ai pas seulement emmené découvrir une destination dont tu rêvais. J'ai aussi pu te montrer un petit morceau de mes racines. Nous avons découvert Kyoto ensemble, mais tu as aussi découvert une partie de moi. ❤️`,question:"Je suis une ancienne capitale du Japon, et la ville que tu rêvais de découvrir. Où sommes-nous allés ?",answer:"kyoto",image:"images/photo-kyoto.png",caption:"Un voyage dans le pays de mes origines, partagé avec toi."},
+{message:`Le 5, c'est ton jour. Une journée qui célèbre la personne que tu es aujourd'hui, celle que j'ai appris à connaître au fil du temps, avec ses qualités, ses défauts, ses petites habitudes et tout ce qui la rend unique. Je voulais que cette case soit à toi, parce que ta naissance a fait de toi la personne que tu es… et cette personne a pris une place immense dans ma vie. Alors aujourd'hui, je voulais te rappeler à quel point je suis heureuse que tu sois né. Joyeux anniversaire. ❤️`,question:"Quel est le jour de ton anniversaire ? Écris le nombre.",answer:"5",image:"images/photo-anniversaire.png",caption:"Un petit souvenir de ton anniversaire, à garder tout près du cœur."},
+{message:`Il y a cette façon qu'on a de partir dans nos délires, parfois pour rien, parfois pour des choses que personne d'autre ne comprendrait. Ces moments où un simple mot, un regard ou une petite phrase suffit à nous faire rire. J'aime cette complicité qu'on a construite, cette liberté d'être nous-mêmes sans avoir besoin de tout expliquer. C'est quelque chose que je ne veux pas perdre. Avec toi, même les moments les plus simples peuvent devenir des souvenirs qui me font sourire. ❤️`,question:"Décode les emojis : 😂 + 🤫 + ❤️. Notre façon de nous comprendre et de rire ensemble.",answer:"complicité"},
+{message:`Je repense à cette chanson qui peut parfois ramener un souvenir en quelques notes. Certaines mélodies deviennent comme de petites capsules de temps.`,question:"Comment appelle-t-on une suite de notes et de paroles que l'on peut chanter ?",answer:"chanson"},
+{message:`Une photo peut arrêter le temps quelques secondes. Elle garde un décor, un sourire, une expression… et parfois tout ce qu'on ne peut pas raconter avec des mots.`,question:"Je garde un souvenir en image. Qui suis-je ?",answer:"photo"},
+{message:`Notre histoire n'est pas faite d'un seul grand moment. Elle est faite de tout ce qui s'est passé entre eux : les débuts, les surprises, les rires, les discussions et les souvenirs qui s'accumulent.`,question:"Comment appelle-t-on l'ensemble des moments que nous avons vécus à deux ?",answer:"notre histoire"},
+{message:`Un petit trésor à garder… Parce que certains instants méritent de rester précieux. Ouvre ce souvenir avec le code que tu peux reconstituer : quatre roues de voiture, quatre lettres dans SASP, deux roues de moto. ❤️`,question:"Quel est le code du coffre ? (roues voiture – lettres SASP – roues moto)",answer:"442",image:"images/photo-case10.png",caption:"Un petit trésor à garder précieusement."},
+{message:`Les mots cachent parfois ce qu'on veut dire. Remets les lettres dans le bon ordre et découvre les trois mots qui résument ce que je te souhaite : AMOUR, CHANCE et TOUJOURS.`,question:"Mot mélangé : E – C – H – A – N – C. Replace les lettres pour trouver un sentiment que je te souhaite de garder dans ta vie.",answer:"chance"},
+{message:`Nous voici à la moitié du calendrier. Le nombre 12 me fait penser aux mois de l'année, aux heures sur une horloge et à tous ces petits instants qui finissent par former une histoire.`,question:"Combien de mois y a-t-il dans une année ?",answer:"12"},
+{message:`J'aime nos choix parfois impossibles, nos petites hésitations et nos façons de rêver à ce qu'on pourrait faire ensemble. Aujourd'hui, choisis dans ta tête le souvenir que tu aimerais revivre avec moi. Il n'y a pas de mauvaise réponse. ❤️`,question:"Quel mot désigne un moment que l'on garde dans sa mémoire et que l'on aimerait revivre ?",answer:"souvenir"},
+{message:`Bien joué ! Tu as reconstitué une petite partie de notre histoire. Certaines images racontent plus que mille phrases, et celle-ci en fait partie. ❤️`,question:"Quel mot désigne une image qui garde la trace d'un moment passé ?",answer:"photo"},
+{message:`Chaque jour peut devenir une nouvelle aventure, et j'ai envie de la vivre avec toi. Pas besoin que tout soit parfait : je veux simplement continuer à avancer à tes côtés.`,question:"Complète la phrase : « J'ai envie de vivre cette aventure avec ___ ».",answer:"toi"},
+{message:`Une surprise n'a pas besoin d'être immense pour faire plaisir. Parfois, le plus beau cadeau est celui qui a été choisi en pensant à la personne qui va le recevoir.`,question:"Quel mot désigne quelque chose qu'on prépare pour faire plaisir à quelqu'un ?",answer:"surprise"},
+{message:`Tu peux lire ces lignes comme un petit acrostiche. Les premières lettres de chaque ligne forment un mot :\n\nToujours près de toi,\nOù que la vie nous mène,\nUn sourire à partager,\nJusqu'au bout des saisons,\nOn fera des souvenirs,\nUn pas après l'autre,\nRien que nous deux,\nSans oublier de rire.`,question:"Lis les premières lettres des 8 lignes. Quel mot forment-elles ?",answer:"toujours"},
+{message:`Une petite énigme pour ouvrir le cadeau : je peux être emballé, offert et recevoir un joli ruban. Je ne suis pas toujours matériel, mais je fais plaisir.`,question:"Remets les lettres dans le bon ordre : A – D – E – A – C – U. Quelque chose qu'on offre pour faire plaisir.",answer:"cadeau"},
+{message:`Le code de ce cadenas se trouve dans trois indices : quatre roues de voiture, trois côtés d'un triangle et cinq doigts sur une main.`,question:"Quel est le code ? (roues voiture – côtés triangle – doigts)",answer:"435"},
+{message:`Aujourd'hui, c'est mon jour ! Et même si c'est mon anniversaire, j'avais envie de partager un petit morceau de cette journée avec toi. Merci d'être une personne qui compte autant dans ma vie. J'espère que cette journée sera remplie de douceur, de sourires et de jolis moments. Et si tu pouvais m'offrir un cadeau aujourd'hui, je crois que ce serait simplement de me faire un gros câlin. ❤️`,question:"Quel événement célèbre-t-on le 20 décembre dans ce calendrier ? (un mot)",answer:"anniversaire",image:"images/photo-case20.png",caption:"Un souvenir de mon anniversaire, partagé avec toi."},
+{message:`Petit jeu de mémoire : retiens cette liste dans l'ordre : cadeau – étoile – bougie – biscuit – cloche. Maintenant, réponds sans regarder la liste trop longtemps !`,question:"Quel symbole était le deuxième dans la liste ?",answer:"étoile"},
+{message:`Un vœu est quelque chose que l'on garde parfois secret, juste pour soi. Aujourd'hui, prends un instant et fais un petit vœu pour l'année qui arrive. Je te souhaite qu'il puisse se réaliser. ❤️`,question:"Quel mot désigne un souhait que l'on espère voir se réaliser ?",answer:"voeu"},
+{message:`Une petite enquête de Noël : trois personnages sont interrogés. L'elfe dit : « Le renne a pris le cadeau. » Le renne dit : « Je ne l'ai pas pris. » Le bonhomme de neige dit : « L'elfe ment. » Une seule de ces trois phrases est vraie. Qui a pris le cadeau ?`,question:"Qui a pris le cadeau ?",answer:"renne"},
+{message:`Tu as ouvert les 23 premières portes. Mais celle-ci est différente… Pour découvrir ce qui se cache dans cette enveloppe, résous cette dernière énigme :\n\nJe ne suis pas un cadeau, mais je peux offrir un avenir.\nJe ne suis pas une promesse, mais je peux en commencer une.\nJe se formule en quelques mots et peut changer toute une vie.\nQue suis-je ?\n\nPrends ton temps. Cette dernière lettre a été préparée avec tout mon cœur.`,question:"Dernière énigme : Je ne suis pas un cadeau, mais je peux offrir un avenir. Je ne suis pas une promesse, mais je peux en commencer une. Je se formule en quelques mots et peut changer toute une vie. Que suis-je ? (4 mots)",answer:"une demande en mariage"}
+];
+
+function getFrenchDate(){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());
+  const date={};parts.forEach(p=>date[p.type]=Number(p.value));return date;
+}
+function getUnlockedDay(){
+  if(new URLSearchParams(location.search).get("preview")==="1") return 24;
+  const d=getFrenchDate();
+  if(d.year<YEAR||d.month<12)return 0;
+  if(d.year>YEAR||d.month>12)return 24;
+  return Math.min(d.day,24);
+}
+function createCalendar(){
+  calendar.innerHTML="";
+  const unlockedDay=getUnlockedDay();
+  for(let day=1;day<=24;day++){
+    const button=document.createElement("button");
+    button.className="envelope";
+    const unlocked=day<=unlockedDay;
+    if(unlocked)button.classList.add("unlocked");
+    if(day===unlockedDay)button.classList.add("today");
+    button.disabled=!unlocked;
+    button.innerHTML=`<span class="day-number">${day}</span><span class="day-status">${unlocked?"✉ Ouvrir":'<span class="lock-icon">🔒</span>Verrouillée'}</span>`;
+    if(unlocked)button.addEventListener("click",()=>openLetter(day,button));
+    calendar.appendChild(button);
+  }
+}
+function normalizeAnswer(value){
+  return String(value || "").trim().toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/œ/g, "oe")
+    .replace(/[’']/g, " ")
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function openLetter(day,button){
+  if(day>getUnlockedDay())return;
+  currentDay=day;
+  document.querySelectorAll(".envelope").forEach(e=>e.classList.remove("opening"));
+  if(button)button.classList.add("opening");
+  const data=letters[day-1];
+  letterTitle.textContent="Lettre du "+day+" décembre";
+  letterContent.textContent=data.message;
+  letterContent.classList.remove("revealed");
+  puzzleQuestion.textContent=data.question;
+  answerInput.value="";
+  feedback.textContent="";
+  revealImage.classList.remove("show");
+  revealImage.style.display="none";
+  memoryPhoto.removeAttribute("src");
+  proposal.classList.remove("show");
+  proposalResponse.classList.remove("show");
+  proposalResponse.textContent="";
+  document.getElementById("puzzle").style.display="block";
+  document.getElementById("signature").style.display="block";
+  if(solvedDays.includes(day)){
+    feedback.textContent="Bravo, tu as déjà résolu cette énigme ! ♡";
+    showReward(data,day);
+  }
+  letter.style.display="block";
+  letter.classList.remove("show-letter");
+  setTimeout(()=>{letter.classList.add("show-letter");letter.scrollIntoView({behavior:"smooth",block:"start"});},250);
+}
+function checkAnswer(){
+  if(!currentDay)return;
+  const data=letters[currentDay-1];
+  const accepted = [data.answer, ...(data.alternatives || [])].map(normalizeAnswer);
+  if(accepted.includes(normalizeAnswer(answerInput.value))){
+    feedback.textContent="Bravo ! Ta réponse est correcte. ♡";
+    if(!solvedDays.includes(currentDay)){
+      solvedDays.push(currentDay);
+      localStorage.setItem("rpCalendarSolved",JSON.stringify(solvedDays));
+    }
+    updateProgress();
+    showReward(data,currentDay);
+  }else{
+    feedback.textContent="Ce n'est pas tout à fait ça… Réessaie !";
+  }
+}
+function showReward(data,day){
+  // La lettre ne devient visible qu'après la bonne réponse.
+  letterContent.classList.add("revealed");
+  document.getElementById("puzzle").style.display="none";
+
+  if(data.image){
+    memoryPhoto.src=data.image;
+    memoryPhoto.alt="Souvenir de la case "+day;
+    imageCaption.textContent=data.caption||"Un souvenir précieux ♡";
+    revealImage.style.display="block";
+    revealImage.classList.add("show");
+  }
+
+  if(day===24){
+    proposal.classList.add("show");
+    document.getElementById("signature").style.display="none";
+  } else {
+    document.getElementById("signature").style.display="block";
+  }
+}
+function answerProposal(choice){
+  proposalResponse.classList.add("show");
+  if(choice==="yes"){
+    proposalResponse.textContent="Alors je garderai ce oui comme l'un des plus beaux souvenirs de ma vie. ❤️";
+  }else{
+    proposalResponse.textContent="Bien sûr. Je voulais te poser cette question avec tout mon cœur, et je respecterai ton rythme. Parlons-en quand tu le souhaiteras. ❤️";
+  }
+}
+function resetProgress(){
+  if(!confirm("Effacer les énigmes déjà résolues sur cet appareil pour pouvoir les refaire ?")) return;
+  solvedDays=[];
+  localStorage.removeItem("rpCalendarSolved");
+  updateProgress();
+  closeLetter();
+  createCalendar();
+}
+function updateProgress(){
+  progressText.textContent=solvedDays.length+" / 24 énigmes résolues";
+  progressFill.style.width=(solvedDays.length/24*100)+"%";
+}
+function closeLetter(){
+  letter.style.display="none";
+  document.querySelectorAll(".envelope").forEach(e=>e.classList.remove("opening"));
+}
+answerInput.addEventListener("keydown",event=>{if(event.key==="Enter")checkAnswer();});
+updateProgress();
+createCalendar();
+</script>
+</body>
+</html>
+
+<style>
+
+/* Fond personnalisé à partir de l'image du renne envoyée */
+:root {
+  --cream: #e7e0d4;
+  --paper: #f3eadc;
+  --pink: #4a2632;
+  --rose: #d9a36c;
+  --dark-rose: #f0c98f;
+  --text: #f3e8d8;
+  --muted: #d0c3b0;
+  --border: #8b6956;
+}
+body {
+  background:
+    linear-gradient(180deg, rgba(4, 20, 35, .50), rgba(4, 17, 31, .76)),
+    url("images/fond-renne-noel.png") center -110px / 86% auto no-repeat;
+  background-color: #071d2b;
+  color: #f3e8d8;
+}
+h1 { color: #f5d19b; text-shadow: 0 2px 14px rgba(0,0,0,.65); }
+.small-title, .subtitle, .progress-text, .note, footer {
+  color: #e0d1bf;
+  text-shadow: 0 1px 5px rgba(0,0,0,.75);
+}
+.flower { color: #e9b86f; }
+.progress-bar { background: rgba(235,220,198,.25); }
+.progress-fill { background: linear-gradient(90deg, #d68a51, #f3d49a); }
+.envelope {
+  background: linear-gradient(145deg, rgba(13,49,68,.94), rgba(8,31,49,.96));
+  color: #f4dfbb;
+  border-color: rgba(226,181,125,.78);
+  box-shadow: 0 7px 22px rgba(0,0,0,.4), inset 0 1px rgba(255,255,255,.1);
+  backdrop-filter: blur(3px);
+}
+.envelope:nth-child(4n+2), .envelope:nth-child(4n+3) {
+  background: linear-gradient(145deg, rgba(73,39,48,.94), rgba(42,25,38,.96));
+  border-color: rgba(194,130,103,.8);
+}
+.envelope::before { color: #efbd78; }
+.envelope.unlocked { background: linear-gradient(145deg, rgba(24,70,78,.96), rgba(12,43,59,.97)); }
+.envelope:nth-child(4n+2).unlocked, .envelope:nth-child(4n+3).unlocked {
+  background: linear-gradient(145deg, rgba(91,48,57,.96), rgba(49,29,39,.97));
+}
+.envelope.today {
+  border: 2px solid #ffd58f;
+  box-shadow: 0 0 0 4px rgba(255,213,143,.2), 0 10px 24px rgba(0,0,0,.42);
+}
+.envelope:hover:not(:disabled) {
+  background: linear-gradient(145deg, rgba(31,83,104,.97), rgba(13,47,67,.98));
+}
+.envelope:disabled {
+  background: rgba(8,24,36,.9);
+  color: #9faab0;
+  border-color: rgba(120,139,145,.45);
+  opacity: .8;
+}
+.letter {
+  color: #3c332b;
+  background: linear-gradient(rgba(242,231,214,.97), rgba(242,231,214,.97)),
+    repeating-linear-gradient(transparent, transparent 31px, #c9b99d 32px);
+  border-color: #c99d68;
+}
+.letter-top, .image-caption { color: #826747; }
+.letter h2 { color: #75434b; }
+.letter-content { color: #3c332b; }
+.puzzle {
+  background: rgba(226,211,190,.97);
+  border: 1px solid #bd9868;
+  color: #3d3329;
+}
+.puzzle h3 { color: #654047; }
+.puzzle input { background: #f5ecdf; color: #352c25; border-color: #bda986; }
+.puzzle button, .close-button, .proposal-choice {
+  background: #653d48; color: #f8e9d1; border: 1px solid #b98a69;
+}
+.puzzle button:hover, .close-button:hover, .proposal-choice:hover { background: #81515a; }
+.proposal {
+  background: linear-gradient(145deg, rgba(18,55,69,.97), rgba(12,35,51,.98));
+  border-color: #d4ae73;
+  color: #efe3cd;
+}
+.proposal h3 { color: #f0c98f; }
+.proposal-response { color: #f0e2c8; }
+.reveal-image img { border-color: #d4ae73; }
+@media (max-width: 600px) {
+  body { background-attachment: scroll; background-position: center top; background-size: 100% auto; }
+}
+
+</style>
+\n<style> .flower { display:none !important; } </style>\n
+<style>
+/* Image du renne un peu plus petite et remontée pour mieux cadrer le sujet */
+body {
+  background-position: center -110px;
+  background-size: 86% auto;
+  background-repeat: no-repeat;
+}
+@media (max-width: 600px) {
+  body {
+    background-position: center -45px;
+    background-size: 100% auto;
+    background-attachment: scroll;
+  }
+}
+</style>
+
+<style>
+/* Repositionnement plus marqué : le renne remonte dans la zone visible */
+body {
+  background-position: center -560px !important;
+  background-size: 78% auto !important;
+}
+@media (max-width: 600px) {
+  body {
+    background-position: center -280px !important;
+    background-size: 100% auto !important;
+  }
+}
+</style>
